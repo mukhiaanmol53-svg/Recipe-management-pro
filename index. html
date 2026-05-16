@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Recipe Manager Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;0,900;1,300;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+/* =============================================
+   CSS VARIABLES & THEME
+============================================= */
+:root {
+  --bg: #faf7f2;
+  --surface: #ffffff;
+  --surface2: #f3ede3;
+  --border: #e8dfd0;
+  --text: #1a1209;
+  --text2: #6b5d4f;
+  --text3: #a0917f;
+  --accent: #c84b31;
+  --accent2: #e8793a;
+  --accent3: #f5b942;
+  --green: #3a7d44;
+  --blue: #2e6fa3;
+  --purple: #7c4dba;
+  --glass: rgba(255,255,255,0.65);
+  --glass-border: rgba(255,255,255,0.4);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+  --shadow: 0 8px 32px rgba(0,0,0,0.10);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,0.15);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --radius-xs: 8px;
+  --nav-h: 72px;
+  --transition: 0.3s cubic-bezier(0.4,0,0.2,1);
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+}
+[data-theme="dark"] {
+  --bg: #12100d;
+  --surface: #1e1a14;
+  --surface2: #2a241b;
+  --border: #3a3025;
+  --text: #f5ede0;
+  --text2: #c4a882;
+  --text3: #7a6a55;
+  --glass: rgba(30,26,20,0.75);
+  --glass-border: rgba(255,255,255,0.08);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,0.5);
+}
+
+/* =============================================
+   RESET & BASE
+============================================= */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  transition: background var(--transition), color var(--transition);
+  overflow-x: hidden;
+}
+img { max-width: 100%; }
+button { cursor: pointer; font-family: var(--font-body); }
+input, select, textarea { font-family: var(--font-body); }
+a { text-decoration: none; color: inherit; }
+
+/* =============================================
+   SCROLLBAR
+============================================= */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+/* =============================================
+   NAVBAR
+============================================= */
+.navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  height: var(--nav-h);
+  display: flex; align-items: center;
+  padding: 0 clamp(1rem, 4vw, 2.5rem);
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+  transition: background var(--transition), box-shadow var(--transition);
+}
+.navbar.scrolled { box-shadow: var(--shadow); }
+.nav-logo {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.4rem;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.nav-logo span { font-style: italic; font-weight: 300; }
+.nav-links {
+  display: flex; align-items: center; gap: 0.25rem;
+  margin: 0 auto;
+  list-style: none;
+}
+.nav-links a {
+  padding: 0.5rem 1rem;
+  border-radius: 99px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text2);
+  transition: background var(--transition), color var(--transition);
+  cursor: pointer;
+}
+.nav-links a:hover { background: var(--surface2); color: var(--text); }
+.nav-actions { display: flex; align-items: center; gap: 0.75rem; flex-shrink: 0; }
+
+/* Theme Toggle */
+.theme-toggle {
+  width: 52px; height: 28px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  position: relative;
+  cursor: pointer;
+  transition: background var(--transition);
+  flex-shrink: 0;
+}
+.theme-toggle::after {
+  content: '';
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  transition: transform var(--transition);
+}
+[data-theme="dark"] .theme-toggle::after { transform: translateX(24px); }
+.theme-toggle-icon { font-size: 0.75rem; position: absolute; top: 50%; transform: translateY(-50%); line-height:1; }
+.theme-toggle-icon.sun { left: 5px; }
+.theme-toggle-icon.moon { right: 5px; }
+
+/* Hamburger */
+.hamburger {
+  display: none;
+  flex-direction: column; gap: 5px;
+  background: none; border: none;
+  padding: 6px; cursor: pointer;
+}
+.hamburger span {
+  display: block; width: 24px; height: 2px;
+  background: var(--text); border-radius: 2px;
+  transition: transform var(--transition), opacity var(--transition);
+}
+.hamburger.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.active span:nth-child(2) { opacity: 0; }
+.hamburger.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* Mobile menu */
+.mobile-menu {
+  display: none;
+  position: fixed; top: var(--nav-h); left: 0; right: 0;
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem; z-index: 999;
+  flex-direction: column; gap: 0.25rem;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-xs);
+  font-weight: 500; color: var(--text2); cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+.mobile-menu a:hover { background: var(--surface2); color: var(--text); }
+
+/* =============================================
+   HERO
+============================================= */
+.hero {
+  min-height: 100svh;
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  padding: calc(var(--nav-h) + 2rem) 1rem 6rem;
+  overflow: hidden; text-align: center;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, #f5d5b0 0%, transparent 70%),
+    radial-gradient(ellipse 50% 40% at 10% 80%, #fce8d5 0%, transparent 60%),
+    radial-gradient(ellipse 40% 50% at 90% 60%, #fde4cc 0%, transparent 60%),
+    var(--bg);
+}
+[data-theme="dark"] .hero-bg {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, #3a1a0a 0%, transparent 70%),
+    radial-gradient(ellipse 50% 40% at 10% 80%, #1e120a 0%, transparent 60%),
+    var(--bg);
+}
+.hero-blob {
+  position: absolute; border-radius: 50%;
+  filter: blur(80px); opacity: 0.3;
+  animation: floatBlob 8s ease-in-out infinite;
+}
+.hero-blob-1 { width: 400px; height: 400px; background: var(--accent); top: -100px; right: -100px; animation-delay: 0s; }
+.hero-blob-2 { width: 300px; height: 300px; background: var(--accent3); bottom: 0; left: -50px; animation-delay: -3s; }
+.hero-blob-3 { width: 200px; height: 200px; background: var(--accent2); top: 40%; right: 10%; animation-delay: -5s; }
+@keyframes floatBlob {
+  0%,100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-30px) scale(1.05); }
+}
+.hero-content { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: 99px; padding: 0.4rem 1rem;
+  font-size: 0.8rem; font-weight: 500; color: var(--text2);
+  margin-bottom: 1.5rem; backdrop-filter: blur(10px);
+  animation: fadeUp 0.6s ease both;
+}
+.hero-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulseDot 2s infinite; }
+@keyframes pulseDot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.4)} }
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 8vw, 5.5rem);
+  font-weight: 900; line-height: 1.05; color: var(--text);
+  margin-bottom: 1.25rem;
+  animation: fadeUp 0.6s 0.1s ease both;
+}
+.hero-title em { font-style: italic; font-weight: 300; color: var(--accent); }
+.hero-sub {
+  font-size: clamp(1rem, 2.5vw, 1.2rem); color: var(--text2);
+  max-width: 500px; margin: 0 auto 2.5rem;
+  animation: fadeUp 0.6s 0.2s ease both;
+}
+.hero-actions {
+  display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+  animation: fadeUp 0.6s 0.3s ease both;
+}
+.btn-primary {
+  padding: 0.875rem 2rem; border-radius: 99px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; font-weight: 600; font-size: 0.95rem; border: none;
+  box-shadow: 0 8px 24px rgba(200,75,49,0.35);
+  transition: transform var(--transition), box-shadow var(--transition);
+  display: inline-flex; align-items: center; gap: 0.5rem;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(200,75,49,0.45); }
+.btn-secondary {
+  padding: 0.875rem 2rem; border-radius: 99px;
+  background: var(--glass); border: 1px solid var(--border);
+  font-weight: 600; font-size: 0.95rem; color: var(--text);
+  backdrop-filter: blur(10px);
+  transition: background var(--transition), transform var(--transition);
+  display: inline-flex; align-items: center; gap: 0.5rem;
+}
+.btn-secondary:hover { background: var(--surface2); transform: translateY(-2px); }
+.hero-scroll {
+  position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  color: var(--text3); font-size: 0.75rem; font-weight: 500;
+  animation: heroBounce 2s infinite;
+}
+.scroll-line { width: 1px; height: 40px; background: linear-gradient(to bottom, var(--text3), transparent); }
+@keyframes heroBounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(-8px)} }
+
+/* =============================================
+   SECTIONS COMMON
+============================================= */
+.section { padding: clamp(3rem, 8vw, 6rem) clamp(1rem, 4vw, 2.5rem); }
+.section-header { text-align: center; margin-bottom: 3rem; }
+.section-label {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 0.75rem;
+}
+.section-label::before, .section-label::after {
+  content: ''; display: block; width: 24px; height: 1px; background: var(--accent);
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 900; color: var(--text); line-height: 1.1; margin-bottom: 0.75rem;
+}
+.section-sub { color: var(--text2); font-size: 1rem; max-width: 480px; margin: 0 auto; }
+
+/* =============================================
+   DASHBOARD
+============================================= */
+#dashboard { background: var(--surface2); }
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.25rem; max-width: 900px; margin: 0 auto;
+}
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.75rem; text-align: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition), box-shadow var(--transition);
+  position: relative; overflow: hidden;
+}
+.stat-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: var(--stat-grad, linear-gradient(135deg,var(--accent),var(--accent2)));
+  opacity: 0.04;
+}
+.stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.stat-icon { font-size: 2.25rem; margin-bottom: 0.75rem; display: block; }
+.stat-num {
+  font-family: var(--font-display);
+  font-size: 3rem; font-weight: 900; line-height: 1;
+  background: var(--stat-grad, linear-gradient(135deg,var(--accent),var(--accent2)));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 0.25rem;
+  transition: all 0.5s ease;
+}
+.stat-label { font-size: 0.85rem; font-weight: 500; color: var(--text2); }
+
+/* =============================================
+   ADD RECIPE FORM
+============================================= */
+#add-recipe { background: var(--bg); }
+.form-card {
+  max-width: 760px; margin: 0 auto;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: clamp(1.5rem, 4vw, 2.5rem);
+  box-shadow: var(--shadow);
+}
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+.form-group.full { grid-column: 1 / -1; }
+.form-label {
+  font-size: 0.82rem; font-weight: 600; color: var(--text);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.form-input {
+  padding: 0.75rem 1rem; border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); background: var(--surface2);
+  color: var(--text); font-size: 0.95rem;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  outline: none; width: 100%;
+}
+.form-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(200,75,49,0.12);
+  background: var(--surface);
+}
+.form-input::placeholder { color: var(--text3); }
+select.form-input { appearance: none; cursor: pointer; }
+textarea.form-input { resize: vertical; min-height: 100px; }
+.form-actions {
+  display: flex; gap: 0.75rem; justify-content: flex-end;
+  margin-top: 1.5rem; flex-wrap: wrap;
+}
+.btn-form {
+  padding: 0.75rem 1.75rem; border-radius: 99px;
+  font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer;
+  transition: all var(--transition);
+  display: inline-flex; align-items: center; gap: 0.4rem;
+}
+.btn-submit {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; box-shadow: 0 6px 20px rgba(200,75,49,0.3);
+}
+.btn-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(200,75,49,0.4); }
+.btn-cancel {
+  background: var(--surface2); color: var(--text2); border: 1px solid var(--border);
+}
+.btn-cancel:hover { background: var(--border); color: var(--text); }
+
+/* =============================================
+   RECIPES SECTION
+============================================= */
+#recipes { background: var(--surface2); }
+.recipes-toolbar {
+  display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;
+  max-width: 1200px; margin: 0 auto 2rem;
+}
+.search-wrap { position: relative; flex: 1; min-width: 220px; }
+.search-wrap input {
+  width: 100%; padding: 0.75rem 1rem 0.75rem 2.75rem;
+  border: 1.5px solid var(--border); border-radius: 99px;
+  background: var(--surface); color: var(--text); font-size: 0.9rem;
+  outline: none; transition: border-color var(--transition), box-shadow var(--transition);
+}
+.search-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(200,75,49,0.10); }
+.search-icon {
+  position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
+  font-size: 1rem; color: var(--text3); pointer-events: none;
+}
+.filter-select {
+  padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 99px;
+  background: var(--surface); color: var(--text);
+  font-size: 0.88rem; font-weight: 500; cursor: pointer;
+  outline: none; appearance: none; min-width: 140px;
+  transition: border-color var(--transition);
+}
+.filter-select:focus { border-color: var(--accent); }
+.recipes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem; max-width: 1200px; margin: 0 auto;
+}
+
+/* Recipe Card */
+.recipe-card {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: var(--radius); overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  transition: transform var(--transition), box-shadow var(--transition);
+  position: relative; animation: fadeUp 0.5s ease both;
+}
+.recipe-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+.card-img {
+  width: 100%; height: 200px; object-fit: cover; display: block;
+  background: linear-gradient(135deg, var(--surface2), var(--border));
+}
+.card-img-placeholder {
+  width: 100%; height: 200px;
+  display: flex; align-items: center; justify-content: center; font-size: 4rem;
+  background: linear-gradient(135deg, var(--surface2), var(--border));
+}
+.card-body { padding: 1.25rem; }
+.card-top {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 0.5rem; margin-bottom: 0.75rem;
+}
+.card-title {
+  font-family: var(--font-display); font-size: 1.2rem; font-weight: 600;
+  color: var(--text); line-height: 1.2; flex: 1;
+}
+.fav-btn {
+  background: none; border: none; font-size: 1.25rem; color: var(--text3);
+  cursor: pointer; padding: 0.25rem; flex-shrink: 0;
+  transition: transform var(--transition), color var(--transition);
+}
+.fav-btn.active { color: #e63946; }
+.fav-btn:hover { transform: scale(1.25); }
+.card-meta { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+.badge {
+  padding: 0.25rem 0.75rem; border-radius: 99px;
+  font-size: 0.75rem; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 0.3rem;
+}
+.badge-cat { background: rgba(200,75,49,0.1); color: var(--accent); }
+.badge-time { background: rgba(58,125,68,0.1); color: var(--green); }
+.badge-easy { background: rgba(58,125,68,0.1); color: var(--green); }
+.badge-medium { background: rgba(245,185,66,0.15); color: #9a6f00; }
+.badge-hard { background: rgba(200,75,49,0.1); color: var(--accent); }
+[data-theme="dark"] .badge-medium { color: #f5c842; }
+.card-ingredients {
+  font-size: 0.82rem; color: var(--text2); margin-bottom: 1rem;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.card-actions { display: flex; gap: 0.5rem; }
+.card-btn {
+  flex: 1; padding: 0.6rem 0.75rem; border-radius: var(--radius-xs);
+  font-size: 0.8rem; font-weight: 600; border: none; cursor: pointer;
+  transition: all var(--transition);
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem;
+}
+.card-btn-view {
+  background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
+  box-shadow: 0 4px 12px rgba(200,75,49,0.25);
+}
+.card-btn-view:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(200,75,49,0.35); }
+.card-btn-edit {
+  background: rgba(46,111,163,0.1); color: var(--blue);
+  border: 1px solid rgba(46,111,163,0.15);
+}
+.card-btn-edit:hover { background: rgba(46,111,163,0.18); transform: translateY(-1px); }
+.card-btn-del {
+  background: rgba(200,75,49,0.08); color: var(--accent);
+  border: 1px solid rgba(200,75,49,0.12);
+  padding: 0.6rem; flex: 0;
+}
+.card-btn-del:hover { background: rgba(200,75,49,0.16); transform: translateY(-1px); }
+
+/* Empty state */
+.empty-state {
+  text-align: center; padding: 4rem 1rem; grid-column: 1 / -1;
+}
+.empty-state-icon { font-size: 5rem; margin-bottom: 1rem; opacity: 0.4; }
+.empty-state h3 {
+  font-family: var(--font-display); font-size: 1.75rem; font-weight: 600;
+  color: var(--text2); margin-bottom: 0.5rem;
+}
+.empty-state p { color: var(--text3); margin-bottom: 1.5rem; }
+
+/* =============================================
+   MODAL
+============================================= */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 2000;
+  background: rgba(0,0,0,0.55); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 1rem; opacity: 0; pointer-events: none;
+  transition: opacity var(--transition);
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); width: 100%; max-width: 640px;
+  max-height: 90svh; overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(24px) scale(0.97);
+  transition: transform var(--transition);
+}
+.modal-overlay.open .modal { transform: translateY(0) scale(1); }
+.modal-img { width: 100%; height: 240px; object-fit: cover; display: block; }
+.modal-img-placeholder {
+  width: 100%; height: 240px;
+  display: flex; align-items: center; justify-content: center; font-size: 5rem;
+  background: linear-gradient(135deg, var(--surface2), var(--border));
+}
+.modal-body { padding: 1.75rem; }
+.modal-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 1rem; margin-bottom: 1rem;
+}
+.modal-title { font-family: var(--font-display); font-size: 1.75rem; font-weight: 900; line-height: 1.1; }
+.modal-close {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 50%; width: 36px; height: 36px;
+  font-size: 1rem; cursor: pointer; color: var(--text2); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: background var(--transition), color var(--transition);
+}
+.modal-close:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.modal-meta { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.modal-section { margin-bottom: 1.5rem; }
+.modal-section-title {
+  font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.75rem;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.modal-section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.ingredients-list {
+  list-style: none;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0.5rem;
+}
+.ingredients-list li {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius-xs); padding: 0.5rem 0.75rem;
+  font-size: 0.88rem; display: flex; align-items: center; gap: 0.4rem;
+}
+.ingredients-list li::before { content: '•'; color: var(--accent); }
+.steps-list { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+.steps-list li { display: flex; gap: 0.875rem; align-items: flex-start; font-size: 0.9rem; color: var(--text2); }
+.step-num {
+  flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; font-size: 0.75rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; margin-top: 0.1rem;
+}
+
+/* =============================================
+   TOAST
+============================================= */
+.toast-container {
+  position: fixed; bottom: 2rem; right: 1rem; z-index: 3000;
+  display: flex; flex-direction: column; gap: 0.75rem; pointer-events: none;
+}
+.toast {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 0.875rem 1.25rem;
+  box-shadow: var(--shadow); font-size: 0.88rem; font-weight: 500; color: var(--text);
+  display: flex; align-items: center; gap: 0.75rem;
+  min-width: 240px; animation: slideInRight 0.3s ease;
+  pointer-events: all; border-left: 3px solid var(--accent);
+}
+.toast.success { border-left-color: var(--green); }
+.toast.error { border-left-color: var(--accent); }
+.toast.info { border-left-color: var(--blue); }
+.toast.removing { animation: slideOutRight 0.3s ease forwards; }
+@keyframes slideInRight { from{transform:translateX(120%);opacity:0} to{transform:translateX(0);opacity:1} }
+@keyframes slideOutRight { from{transform:translateX(0);opacity:1} to{transform:translateX(120%);opacity:0} }
+
+/* =============================================
+   FAB
+============================================= */
+.fab {
+  position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
+  z-index: 900;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; border: none; border-radius: 99px;
+  padding: 1rem 1.75rem; font-size: 0.9rem; font-weight: 600;
+  box-shadow: 0 8px 24px rgba(200,75,49,0.4);
+  cursor: pointer; display: flex; align-items: center; gap: 0.5rem;
+  transition: transform var(--transition), box-shadow var(--transition), opacity var(--transition);
+  opacity: 0; pointer-events: none;
+}
+.fab.visible { opacity: 1; pointer-events: all; }
+.fab:hover { transform: translateX(-50%) translateY(-3px); box-shadow: 0 14px 32px rgba(200,75,49,0.5); }
+
+/* =============================================
+   FOOTER
+============================================= */
+footer {
+  background: var(--surface); border-top: 1px solid var(--border);
+  padding: 3rem clamp(1rem, 4vw, 2.5rem) 1.5rem;
+}
+.footer-grid {
+  display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2.5rem;
+  max-width: 1100px; margin: 0 auto 2.5rem;
+}
+.footer-brand-title {
+  font-family: var(--font-display); font-size: 1.4rem; font-weight: 900;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 0.5rem;
+}
+.footer-brand-sub { font-size: 0.88rem; color: var(--text2); max-width: 240px; line-height: 1.5; }
+.social-links { display: flex; gap: 0.75rem; margin-top: 1.25rem; }
+.social-link {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--surface2); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.9rem; color: var(--text2); cursor: pointer;
+  transition: background var(--transition), color var(--transition), transform var(--transition);
+}
+.social-link:hover { background: var(--accent); border-color: var(--accent); transform: translateY(-2px); }
+.footer-col h4 {
+  font-size: 0.82rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--text); margin-bottom: 1rem;
+}
+.footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+.footer-links a { font-size: 0.88rem; color: var(--text2); cursor: pointer; transition: color var(--transition); }
+.footer-links a:hover { color: var(--accent); }
+.footer-bottom {
+  max-width: 1100px; margin: 0 auto; padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 0.5rem;
+}
+.footer-copy { font-size: 0.82rem; color: var(--text3); }
+
+/* =============================================
+   ANIMATIONS & REVEAL
+============================================= */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.reveal {
+  opacity: 0; transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* =============================================
+   RESPONSIVE
+============================================= */
+@media (max-width: 900px) {
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .footer-grid .footer-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-group.full { grid-column: 1; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .recipes-grid { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .fab { left: 1rem; right: 1rem; transform: none; }
+  .fab.visible:hover { transform: translateY(-3px); }
+}
+@media (max-width: 380px) {
+  .stats-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- =============================================
+     NAVBAR
+============================================= -->
+<nav class="navbar" id="navbar">
+  <div class="nav-logo" onclick="goTo('home')">Recipe <span>Manager</span> Pro</div>
+  <ul class="nav-links">
+    <li><a onclick="goTo('dashboard')">Dashboard</a></li>
+    <li><a onclick="goTo('add-recipe')">Add Recipe</a></li>
+    <li><a onclick="goTo('recipes')">Browse</a></li>
+    <li><a onclick="goTo('footer')">About</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="theme-toggle" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">
+      <span class="theme-toggle-icon sun">☀️</span>
+      <span class="theme-toggle-icon moon">🌙</span>
+    </button>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a onclick="goTo('dashboard');closeMobileMenu()">📊 Dashboard</a>
+  <a onclick="goTo('add-recipe');closeMobileMenu()">➕ Add Recipe</a>
+  <a onclick="goTo('recipes');closeMobileMenu()">🍽️ Browse Recipes</a>
+  <a onclick="goTo('footer');closeMobileMenu()">ℹ️ About</a>
+</div>
+
+<!-- =============================================
+     HERO
+============================================= -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-blob hero-blob-1"></div>
+  <div class="hero-blob hero-blob-2"></div>
+  <div class="hero-blob hero-blob-3"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><span class="hero-badge-dot"></span>Your personal kitchen companion</div>
+    <h1 class="hero-title">Cook with <em>passion</em>,<br>organize with style.</h1>
+    <p class="hero-sub">Collect, manage and rediscover your favourite recipes — all in one beautifully designed space.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="goTo('add-recipe')">✨ Add Your Recipe</button>
+      <button class="btn-secondary" onclick="goTo('recipes')">🍽️ Browse Recipes</button>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- =============================================
+     DASHBOARD
+============================================= -->
+<section class="section" id="dashboard">
+  <div class="section-header reveal">
+    <div class="section-label">Overview</div>
+    <h2 class="section-title">Your Kitchen Dashboard</h2>
+    <p class="section-sub">A snapshot of your culinary collection at a glance.</p>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card reveal" style="--stat-grad: linear-gradient(135deg,#c84b31,#e8793a)">
+      <span class="stat-icon">🍽️</span>
+      <div class="stat-num" id="statTotal">0</div>
+      <div class="stat-label">Total Recipes</div>
+    </div>
+    <div class="stat-card reveal" style="--stat-grad: linear-gradient(135deg,#f5b942,#e8793a)">
+      <span class="stat-icon">🌅</span>
+      <div class="stat-num" id="statBreakfast">0</div>
+      <div class="stat-label">Breakfast</div>
+    </div>
+    <div class="stat-card reveal" style="--stat-grad: linear-gradient(135deg,#3a7d44,#52a45a)">
+      <span class="stat-icon">🌙</span>
+      <div class="stat-num" id="statDinner">0</div>
+      <div class="stat-label">Dinner</div>
+    </div>
+    <div class="stat-card reveal" style="--stat-grad: linear-gradient(135deg,#e63946,#c1121f)">
+      <span class="stat-icon">❤️</span>
+      <div class="stat-num" id="statFavs">0</div>
+      <div class="stat-label">Favourites</div>
+    </div>
+  </div>
+</section>
+
+<!-- =============================================
+     ADD RECIPE
+============================================= -->
+<section class="section" id="add-recipe">
+  <div class="section-header reveal">
+    <div class="section-label">Create</div>
+    <h2 class="section-title" id="formTitle">Add a New Recipe</h2>
+    <p class="section-sub" id="formSub">Share your culinary masterpiece with the world.</p>
+  </div>
+  <div class="form-card reveal">
+    <form id="recipeForm" onsubmit="handleSubmit(event)">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label class="form-label" for="rTitle">Recipe Title *</label>
+          <input class="form-input" type="text" id="rTitle" placeholder="e.g. Grandma's Spaghetti Bolognese" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="rCategory">Category *</label>
+          <select class="form-input" id="rCategory" required>
+            <option value="" disabled selected>Select category…</option>
+            <option value="Breakfast">🌅 Breakfast</option>
+            <option value="Lunch">☀️ Lunch</option>
+            <option value="Dinner">🌙 Dinner</option>
+            <option value="Snacks">🍿 Snacks</option>
+            <option value="Desserts">🍰 Desserts</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="rDifficulty">Difficulty *</label>
+          <select class="form-input" id="rDifficulty" required>
+            <option value="" disabled selected>Select level…</option>
+            <option value="Easy">🟢 Easy</option>
+            <option value="Medium">🟡 Medium</option>
+            <option value="Hard">🔴 Hard</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="rTime">Cooking Time *</label>
+          <input class="form-input" type="text" id="rTime" placeholder="e.g. 30 minutes" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="rImage">Image URL (optional)</label>
+          <input class="form-input" type="url" id="rImage" placeholder="https://…" />
+        </div>
+        <div class="form-group full">
+          <label class="form-label" for="rIngredients">Ingredients * <small style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text3)">(one per line)</small></label>
+          <textarea class="form-input" id="rIngredients" rows="5"
+            placeholder="2 cups flour&#10;1 tbsp olive oil&#10;Salt to taste" required></textarea>
+        </div>
+        <div class="form-group full">
+          <label class="form-label" for="rSteps">Cooking Steps * <small style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text3)">(one step per line)</small></label>
+          <textarea class="form-input" id="rSteps" rows="5"
+            placeholder="Preheat oven to 180°C&#10;Mix all dry ingredients&#10;Bake for 25 minutes" required></textarea>
+        </div>
+      </div>
+      <input type="hidden" id="editId" value="" />
+      <div class="form-actions">
+        <button type="button" class="btn-form btn-cancel" id="cancelBtn" style="display:none" onclick="resetForm()">✕ Cancel</button>
+        <button type="submit" class="btn-form btn-submit" id="submitBtn">✨ Save Recipe</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- =============================================
+     RECIPES BROWSE
+============================================= -->
+<section class="section" id="recipes">
+  <div class="section-header reveal">
+    <div class="section-label">Collection</div>
+    <h2 class="section-title">Your Recipe Collection</h2>
+    <p class="section-sub">Browse, search and filter your culinary creations.</p>
+  </div>
+  <div class="recipes-toolbar reveal">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search recipes…" oninput="renderRecipes()" />
+    </div>
+    <select class="filter-select" id="filterCat" onchange="renderRecipes()">
+      <option value="">All Categories</option>
+      <option value="Breakfast">🌅 Breakfast</option>
+      <option value="Lunch">☀️ Lunch</option>
+      <option value="Dinner">🌙 Dinner</option>
+      <option value="Snacks">🍿 Snacks</option>
+      <option value="Desserts">🍰 Desserts</option>
+    </select>
+    <select class="filter-select" id="filterDiff" onchange="renderRecipes()">
+      <option value="">All Levels</option>
+      <option value="Easy">🟢 Easy</option>
+      <option value="Medium">🟡 Medium</option>
+      <option value="Hard">🔴 Hard</option>
+    </select>
+  </div>
+  <div class="recipes-grid" id="recipesGrid"></div>
+</section>
+
+<!-- =============================================
+     VIEW MODAL
+============================================= -->
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal" id="modal">
+    <div id="modalImgWrap"></div>
+    <div class="modal-body">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-meta" id="modalMeta"></div>
+      <div class="modal-section">
+        <div class="modal-section-title">Ingredients</div>
+        <ul class="ingredients-list" id="modalIngredients"></ul>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Cooking Steps</div>
+        <ol class="steps-list" id="modalSteps"></ol>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- FAB -->
+<button class="fab" id="fab" onclick="goTo('add-recipe')">✨ Add Recipe</button>
+
+<!-- =============================================
+     FOOTER
+============================================= -->
+<footer id="footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-brand-title">Recipe Manager Pro</div>
+      <p class="footer-brand-sub">A beautiful personal space to collect, organize and rediscover your favourite recipes.</p>
+      <div class="social-links">
+        <div class="social-link" title="Twitter">🐦</div>
+        <div class="social-link" title="Instagram">📸</div>
+        <div class="social-link" title="Pinterest">📌</div>
+        <div class="social-link" title="YouTube">▶️</div>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <ul class="footer-links">
+        <li><a onclick="goTo('home')">Home</a></li>
+        <li><a onclick="goTo('dashboard')">Dashboard</a></li>
+        <li><a onclick="goTo('add-recipe')">Add Recipe</a></li>
+        <li><a onclick="goTo('recipes')">Browse</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Categories</h4>
+      <ul class="footer-links">
+        <li><a onclick="filterByCategory('Breakfast')">🌅 Breakfast</a></li>
+        <li><a onclick="filterByCategory('Lunch')">☀️ Lunch</a></li>
+        <li><a onclick="filterByCategory('Dinner')">🌙 Dinner</a></li>
+        <li><a onclick="filterByCategory('Desserts')">🍰 Desserts</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2025 Recipe Manager Pro. Crafted with ❤️ for food lovers.</p>
+    <p class="footer-copy">All data stored locally on your device.</p>
+  </div>
+</footer>
+
+<!-- =============================================
+     JAVASCRIPT
+============================================= -->
+<script>
+/* ---- STATE ---- */
+let recipes = JSON.parse(localStorage.getItem('rmp_v2') || '[]');
+let editingId = null;
+
+/* ---- THEME ---- */
+const savedTheme = localStorage.getItem('rmp_theme') || 'light';
+document.documentElement.setAttribute('data-theme', savedTheme);
+document.getElementById('themeToggle').addEventListener('click', () => {
+  const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('rmp_theme', next);
+});
+
+/* ---- NAVBAR SCROLL ---- */
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+  const fab = document.getElementById('fab');
+  fab.classList.toggle('visible', window.scrollY > 500);
+});
+
+/* ---- HAMBURGER ---- */
+document.getElementById('hamburger').addEventListener('click', () => {
+  document.getElementById('hamburger').classList.toggle('active');
+  document.getElementById('mobileMenu').classList.toggle('open');
+});
+function closeMobileMenu() {
+  document.getElementById('hamburger').classList.remove('active');
+  document.getElementById('mobileMenu').classList.remove('open');
+}
+
+/* ---- SMOOTH SCROLL ---- */
+function goTo(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth' });
+}
+
+/* ---- STORAGE ---- */
+function save() { localStorage.setItem('rmp_v2', JSON.stringify(recipes)); }
+
+/* ---- HELPERS ---- */
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function catEmoji(c) {
+  return { Breakfast:'🌅', Lunch:'☀️', Dinner:'🌙', Snacks:'🍿', Desserts:'🍰' }[c] || '🍽️';
+}
+function diffBadge(d) {
+  const cls = d === 'Easy' ? 'badge-easy' : d === 'Medium' ? 'badge-medium' : 'badge-hard';
+  return `<span class="badge ${cls}">⚡ ${esc(d)}</span>`;
+}
+
+/* ---- TOAST ---- */
+function toast(msg, type = 'success') {
+  const icons = { success:'✅', error:'❌', info:'ℹ️' };
+  const wrap = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span>${icons[type]}</span><span>${msg}</span>`;
+  wrap.appendChild(t);
+  setTimeout(() => {
+    t.classList.add('removing');
+    t.addEventListener('animationend', () => t.remove());
+  }, 3200);
+}
+
+/* ---- ANIMATED COUNTER ---- */
+function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+function animCount(el, target) {
+  const start = parseInt(el.textContent) || 0;
+  const dur = 600;
+  const fn = (ts) => {
+    if (!fn.t0) fn.t0 = ts;
+    const p = Math.min((ts - fn.t0) / dur, 1);
+    el.textContent = Math.round(start + (target - start) * easeOut(p));
+    if (p < 1) requestAnimationFrame(fn);
+  };
+  requestAnimationFrame(fn);
+}
+
+/* ---- UPDATE STATS ---- */
+function updateStats() {
+  animCount(document.getElementById('statTotal'), recipes.length);
+  animCount(document.getElementById('statBreakfast'), recipes.filter(r => r.category === 'Breakfast').length);
+  animCount(document.getElementById('statDinner'), recipes.filter(r => r.category === 'Dinner').length);
+  animCount(document.getElementById('statFavs'), recipes.filter(r => r.favourite).length);
+}
+
+/* ---- RENDER RECIPES ---- */
+function renderRecipes() {
+  const grid = document.getElementById('recipesGrid');
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const cat = document.getElementById('filterCat').value;
+  const diff = document.getElementById('filterDiff').value;
+
+  const filtered = recipes.filter(r => {
+    const matchQ = !q || r.title.toLowerCase().includes(q) || r.ingredients.some(i => i.toLowerCase().includes(q));
+    const matchC = !cat || r.category === cat;
+    const matchD = !diff || r.difficulty === diff;
+    return matchQ && matchC && matchD;
+  });
+
+  if (!filtered.length) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon">🍽️</div>
+        <h3>${recipes.length === 0 ? 'No recipes yet!' : 'Nothing found'}</h3>
+        <p>${recipes.length === 0 ? 'Start by adding your first delicious recipe.' : 'Try adjusting your search or filters.'}</p>
+        ${recipes.length === 0 ? `<button class="btn-primary" onclick="goTo('add-recipe')">✨ Add First Recipe</button>` : ''}
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((r, i) => {
+    const img = r.imageUrl
+      ? `<img class="card-img" src="${esc(r.imageUrl)}" alt="${esc(r.title)}" loading="lazy"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+         <div class="card-img-placeholder" style="display:none">${catEmoji(r.category)}</div>`
+      : `<div class="card-img-placeholder">${catEmoji(r.category)}</div>`;
+    const preview = r.ingredients.slice(0, 4).join(', ') + (r.ingredients.length > 4 ? '…' : '');
+    return `
+      <article class="recipe-card" style="animation-delay:${Math.min(i,8)*0.065}s">
+        ${img}
+        <div class="card-body">
+          <div class="card-top">
+            <h3 class="card-title">${esc(r.title)}</h3>
+            <button class="fav-btn ${r.favourite?'active':''}" onclick="toggleFav('${r.id}')"
+              title="${r.favourite?'Remove from favourites':'Add to favourites'}">
+              ${r.favourite ? '❤️' : '🤍'}
+            </button>
+          </div>
+          <div class="card-meta">
+            <span class="badge badge-cat">${catEmoji(r.category)} ${esc(r.category)}</span>
+            <span class="badge badge-time">⏱️ ${esc(r.time)}</span>
+            ${diffBadge(r.difficulty)}
+          </div>
+          <p class="card-ingredients">${esc(preview)}</p>
+          <div class="card-actions">
+            <button class="card-btn card-btn-view" onclick="viewRecipe('${r.id}')">👁️ Details</button>
+            <button class="card-btn card-btn-edit" onclick="editRecipe('${r.id}')">✏️ Edit</button>
+            <button class="card-btn card-btn-del" onclick="deleteRecipe('${r.id}')" title="Delete">🗑️</button>
+          </div>
+        </div>
+      </article>`;
+  }).join('');
+}
+
+/* ---- FORM SUBMIT ---- */
+function handleSubmit(e) {
+  e.preventDefault();
+  const title = document.getElementById('rTitle').value.trim();
+  const category = document.getElementById('rCategory').value;
+  const difficulty = document.getElementById('rDifficulty').value;
+  const time = document.getElementById('rTime').value.trim();
+  const imageUrl = document.getElementById('rImage').value.trim();
+  const ingredients = document.getElementById('rIngredients').value.trim().split('\n').map(s=>s.trim()).filter(Boolean);
+  const steps = document.getElementById('rSteps').value.trim().split('\n').map(s=>s.trim()).filter(Boolean);
+
+  if (!ingredients.length || !steps.length) {
+    toast('Please fill all required fields.', 'error'); return;
+  }
+
+  if (editingId) {
+    const idx = recipes.findIndex(r => r.id === editingId);
+    if (idx > -1) {
+      recipes[idx] = { ...recipes[idx], title, category, difficulty, time, imageUrl, ingredients, steps };
+      toast('Recipe updated! 🎉', 'success');
+    }
+    editingId = null;
+  } else {
+    recipes.unshift({ id: genId(), title, category, difficulty, time, imageUrl, ingredients, steps, favourite: false, createdAt: Date.now() });
+    toast('Recipe saved! Happy cooking 🍳', 'success');
+  }
+
+  save(); renderRecipes(); updateStats(); resetForm();
+}
+
+/* ---- RESET FORM ---- */
+function resetForm() {
+  document.getElementById('recipeForm').reset();
+  editingId = null;
+  document.getElementById('cancelBtn').style.display = 'none';
+  document.getElementById('submitBtn').textContent = '✨ Save Recipe';
+  document.getElementById('formTitle').textContent = 'Add a New Recipe';
+  document.getElementById('formSub').textContent = 'Share your culinary masterpiece with the world.';
+}
+
+/* ---- EDIT ---- */
+function editRecipe(id) {
+  const r = recipes.find(x => x.id === id);
+  if (!r) return;
+  editingId = id;
+  document.getElementById('rTitle').value = r.title;
+  document.getElementById('rCategory').value = r.category;
+  document.getElementById('rDifficulty').value = r.difficulty;
+  document.getElementById('rTime').value = r.time;
+  document.getElementById('rImage').value = r.imageUrl || '';
+  document.getElementById('rIngredients').value = r.ingredients.join('\n');
+  document.getElementById('rSteps').value = r.steps.join('\n');
+  document.getElementById('cancelBtn').style.display = 'inline-flex';
+  document.getElementById('submitBtn').textContent = '💾 Update Recipe';
+  document.getElementById('formTitle').textContent = 'Edit Recipe';
+  document.getElementById('formSub').textContent = 'Make your changes and save.';
+  goTo('add-recipe');
+  toast(`Editing: ${r.title}`, 'info');
+}
+
+/* ---- DELETE ---- */
+function deleteRecipe(id) {
+  const r = recipes.find(x => x.id === id);
+  if (!r || !confirm(`Delete "${r.title}"?`)) return;
+  recipes = recipes.filter(x => x.id !== id);
+  save(); renderRecipes(); updateStats();
+  toast('Recipe deleted.', 'info');
+}
+
+/* ---- FAVOURITE ---- */
+function toggleFav(id) {
+  const r = recipes.find(x => x.id === id);
+  if (!r) return;
+  r.favourite = !r.favourite;
+  save(); renderRecipes(); updateStats();
+  toast(r.favourite ? '❤️ Added to favourites!' : '🤍 Removed from favourites.', r.favourite ? 'success' : 'info');
+}
+
+/* ---- VIEW MODAL ---- */
+function viewRecipe(id) {
+  const r = recipes.find(x => x.id === id);
+  if (!r) return;
+
+  document.getElementById('modalImgWrap').innerHTML = r.imageUrl
+    ? `<img class="modal-img" src="${esc(r.imageUrl)}" alt="${esc(r.title)}"
+         onerror="this.parentElement.innerHTML='<div class=modal-img-placeholder>${catEmoji(r.category)}</div>'" />`
+    : `<div class="modal-img-placeholder">${catEmoji(r.category)}</div>`;
+
+  document.getElementById('modalTitle').textContent = r.title;
+  document.getElementById('modalMeta').innerHTML = `
+    <span class="badge badge-cat">${catEmoji(r.category)} ${esc(r.category)}</span>
+    <span class="badge badge-time">⏱️ ${esc(r.time)}</span>
+    ${diffBadge(r.difficulty)}
+    ${r.favourite ? '<span class="badge" style="background:rgba(230,57,70,0.1);color:#e63946">❤️ Favourite</span>' : ''}`;
+
+  document.getElementById('modalIngredients').innerHTML = r.ingredients
+    .map(i => `<li>${esc(i)}</li>`).join('');
+
+  document.getElementById('modalSteps').innerHTML = r.steps
+    .map((s, i) => `<li><span class="step-num">${i+1}</span><span>${esc(s)}</span></li>`).join('');
+
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ---- FILTER BY CATEGORY (footer links) ---- */
+function filterByCategory(cat) {
+  document.getElementById('filterCat').value = cat;
+  renderRecipes();
+  goTo('recipes');
+}
+
+/* ---- SCROLL REVEAL ---- */
+function setupReveal() {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) { en.target.classList.add('visible'); obs.unobserve(en.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+}
+
+/* ---- SEED SAMPLES ---- */
+function seedSamples() {
+  recipes = [
+    {
+      id: genId(), title: 'Classic Avocado Toast',
+      category: 'Breakfast', difficulty: 'Easy', time: '10 minutes',
+      imageUrl: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=600&q=80',
+      ingredients: ['2 slices sourdough bread','1 ripe avocado','1 lemon, juiced','Red chilli flakes','Salt & pepper'],
+      steps: ['Toast sourdough until golden brown.','Mash avocado with lemon juice, salt and pepper.','Spread generously on toast.','Top with chilli flakes and serve.'],
+      favourite: true, createdAt: Date.now()
+    },
+    {
+      id: genId(), title: 'Creamy Pasta Carbonara',
+      category: 'Dinner', difficulty: 'Medium', time: '25 minutes',
+      imageUrl: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=600&q=80',
+      ingredients: ['400g spaghetti','200g pancetta','4 egg yolks','100g Parmesan','2 cloves garlic','Black pepper','Salt'],
+      steps: ['Cook pasta in salted boiling water until al dente.','Fry pancetta and garlic until crispy.','Whisk egg yolks with grated Parmesan.','Drain pasta and toss with pancetta off the heat.','Quickly stir in egg mixture. Season and serve.'],
+      favourite: false, createdAt: Date.now() - 86400000
+    },
+    {
+      id: genId(), title: 'Mango Sorbet',
+      category: 'Desserts', difficulty: 'Easy', time: '4 hours (incl. freeze)',
+      imageUrl: 'https://images.unsplash.com/photo-1501443762994-82bd5dace89a?w=600&q=80',
+      ingredients: ['3 ripe mangoes, peeled','3 tbsp caster sugar','2 tbsp lime juice','½ cup water'],
+      steps: ['Blend mango flesh until perfectly smooth.','Make simple syrup: heat sugar and water until dissolved.','Combine purée, syrup and lime juice; mix well.','Pour into a container and freeze for 4 hours.','Scoop and serve with a wedge of lime.'],
+      favourite: true, createdAt: Date.now() - 172800000
+    }
+  ];
+  save();
+}
+
+/* ---- INIT ---- */
+(function init() {
+  if (!recipes.length) seedSamples();
+  renderRecipes();
+  updateStats();
+  setupReveal();
+})();
+</script>
+</body>
+</html>
